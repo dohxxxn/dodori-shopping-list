@@ -106,7 +106,7 @@ export function AddBar({
           disabled={disabled}
           enterKeyHint="done"
           maxLength={120}
-          placeholder={disabled ? "먼저 위에서 장소를 추가해 주세요" : `${target.name}에 넣을 물건`}
+          placeholder={disabled ? "먼저 위에서 카테고리를 추가해 주세요" : `${target.name}에 넣을 물건`}
           className="min-h-13 min-w-0 flex-1 rounded-full bg-paper px-5 text-[17px] outline-none placeholder:text-[#A39A92] disabled:bg-muted"
           style={{ border }}
           aria-label="물건 이름"

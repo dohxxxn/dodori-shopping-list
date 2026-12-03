@@ -68,7 +68,7 @@ export default function ListScreen() {
                 {data.categories.length === 0 && (
                   <div className="rounded-[28px] bg-muted px-5 py-6 text-center">
                     <p className="text-[21px]">어디서 살지부터 정해요</p>
-                    <p className="mt-1 text-[16px] opacity-60">마트, 약국처럼 장소를 먼저 만들고 그 안에 물건을 넣어요</p>
+                    <p className="mt-1 text-[16px] opacity-60">마트, 약국처럼 카테고리를 먼저 만들고 그 안에 물건을 넣어요</p>
                   </div>
                 )}
 
@@ -139,7 +139,7 @@ export default function ListScreen() {
                 {addingCat ? (
                   <div className="rounded-[28px] p-3" style={{ border: "var(--line-w) dashed var(--ink)" }}>
                     <NameField
-                      placeholder="장소 이름 (예: 빵집)"
+                      placeholder="카테고리 이름 (예: 빵집)"
                       button="만들기"
                       color={catColor(data.categories.length)}
                       onSubmit={(v) => {
@@ -161,7 +161,7 @@ export default function ListScreen() {
                     <span className="grid h-8 w-8 place-items-center rounded-full text-[22px]" style={{ border }}>
                       +
                     </span>
-                    새 장소 추가
+                    새 카테고리 추가
                   </button>
                 )}
               </div>
@@ -233,7 +233,7 @@ export default function ListScreen() {
               onDelete={() => {
                 const undo = api.deleteCategory(sheetCat.id);
                 setCatSheet(null);
-                if (undo) show(`'${sheetCat.name}' 장소를 지웠어요`, { label: "되돌리기", run: undo });
+                if (undo) show(`'${sheetCat.name}' 카테고리를 지웠어요`, { label: "되돌리기", run: undo });
               }}
             />
           )}
@@ -261,8 +261,8 @@ function CategoryMenu({
   const [confirm, setConfirm] = useState(false);
   return (
     <>
-      <h3 className="mb-3 text-[22px]">장소 고치기</h3>
-      <NameField initial={name} placeholder="장소 이름" button="저장" color={color} autoFocus={false} onSubmit={onRename} />
+      <h3 className="mb-3 text-[22px]">카테고리 고치기</h3>
+      <NameField initial={name} placeholder="카테고리 이름" button="저장" color={color} autoFocus={false} onSubmit={onRename} />
       <div className="mt-3 space-y-2">
         <button disabled={checkedCount === 0} onClick={onClearChecked} className="min-h-13 w-full rounded-full bg-muted text-[17px] disabled:opacity-40" style={{ border }}>
           산 물건 {checkedCount}개 한 번에 지우기
@@ -273,7 +273,7 @@ function CategoryMenu({
           </button>
         ) : (
           <button onClick={() => setConfirm(true)} className="min-h-13 w-full rounded-full text-[17px]" style={{ border }}>
-            이 장소 지우기
+            이 카테고리 지우기
           </button>
         )}
       </div>
