@@ -124,10 +124,13 @@ export function useToast() {
   return { toast, show, hide };
 }
 
-export function Toast({ toast, onHide }: { toast: ToastMsg | null; onHide: () => void }) {
+export function Toast({ toast, onHide, lift }: { toast: ToastMsg | null; onHide: () => void; lift?: boolean }) {
   if (!toast) return null;
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-full z-30 flex justify-center px-4 pb-3">
+    <div
+      className="pointer-events-none absolute inset-x-0 bottom-full z-30 flex justify-center px-4 pb-3"
+      style={lift ? { paddingBottom: "calc(env(safe-area-inset-bottom) + 94px)" } : undefined}
+    >
       <div
         key={toast.id}
         role="status"

@@ -17,6 +17,7 @@ export default function ListScreen() {
   const { data, status } = api;
 
   const [targetId, setTargetId] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   // 접힘 상태는 기기마다 따로 기억 (데이터가 오기 전엔 목록을 그리지 않으므로 서버/클라이언트 차이 없음)
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>(() =>
     typeof window === "undefined" ? {} : JSON.parse(localStorage.getItem(`wishlist-collapsed:${id}`) ?? "{}"),
@@ -53,7 +54,7 @@ export default function ListScreen() {
           </p>
         )}
 
-        <main className="flex-1 overflow-y-auto pb-6" style={{ paddingTop: api.mode === "demo" ? 16 : "calc(env(safe-area-inset-top) + 24px)" }}>
+        <main className={`flex-1 overflow-y-auto ${adding ? "pb-6" : "pb-28"}`} style={{ paddingTop: api.mode === "demo" ? 16 : "calc(env(safe-area-inset-top) + 24px)" }}>
           {status === "loading" && <Center>불러오는 중…</Center>}
           {status === "error" && <Center>불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</Center>}
           {status === "ready" && data && (
@@ -170,8 +171,15 @@ export default function ListScreen() {
 
         {status === "ready" && data && (
           <div className="relative">
-            <Toast toast={toast} onHide={hide} />
-            <AddBar categories={data.categories} targetId={effectiveTarget} onTarget={setTargetId} onAdd={api.addItem} />
+            <Toast toast={toast} onHide={hide} lift={!adding} />
+            <AddBar
+              categories={data.categories}
+              targetId={effectiveTarget}
+              onTarget={setTargetId}
+              onAdd={api.addItem}
+              open={adding}
+              onOpenChange={setAdding}
+            />
           </div>
         )}
 
