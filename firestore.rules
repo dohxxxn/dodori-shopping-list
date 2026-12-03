@@ -1,0 +1,57 @@
+rules_version = '2';
+
+// 로그인 없이 쓰는 둘만의 리스트.
+// - lists 컬렉션 전체 목록은 아무도 못 읽는다 (리스트 ID를 알아야만 접근)
+// - 리스트 ID는 영문·숫자·-·_ 16자 이상
+// - 장소·물건은 정해진 필드만, 길이와 타입을 검사해서 저장
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function validListId(id) {
+      return id.matches('^[A-Za-z0-9_-]{16,64}$');
+    }
+
+    match /lists/{listId} {
+      allow get: if validListId(listId);
+      allow list: if false;
+      allow create: if validListId(listId)
+        && request.resource.data.keys().hasOnly(['title', 'createdAt'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 60;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 60;
+      allow delete: if false;
+
+      match /categories/{catId} {
+        allow read: if validListId(listId);
+        allow create, update: if exists(/databases/$(database)/documents/lists/$(listId))
+          && request.resource.data.keys().hasOnly(['name', 'position'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 60
+          && request.resource.data.position is number;
+        allow delete: if validListId(listId);
+      }
+
+      match /items/{itemId} {
+        allow read: if validListId(listId);
+        allow create, update: if exists(/databases/$(database)/documents/lists/$(listId))
+          && request.resource.data.keys().hasOnly(['category_id', 'name', 'checked', 'position'])
+          && request.resource.data.category_id is string
+          && request.resource.data.category_id.size() <= 64
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 120
+          && request.resource.data.checked is bool
+          && request.resource.data.position is number;
+        allow delete: if validListId(listId);
+      }
+    }
+
+    // 그 밖의 모든 경로는 막는다
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
